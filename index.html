@@ -445,7 +445,7 @@ function toggleTheme(){
 }
 if(localStorage.getItem("theme")==="dark") document.body.classList.add("dark");
 
-/* ================= HOURS LOG (persistent via window.storage) ================= */
+/* ================= HOURS LOG (persistent storage) ================= */
 const POOLS = {
   ese:  { label: "ESE Prep", goal: 3000 }
 };
@@ -456,6 +456,29 @@ const TARGETS_KEY = "hours-targets";
 let hoursEntries = [];
 let targets = { weekly: 0, monthly: 0 };
 let editingId = null;
+let usingLocalFallback = false;
+
+// Use window.storage when running inside claude.ai's artifact viewer.
+// Fall back to localStorage when opened as a standalone HTML file
+// (e.g. downloaded and double-clicked), where window.storage doesn't exist.
+async function storageGet(key){
+  if (window.storage && typeof window.storage.get === "function"){
+    try { return await window.storage.get(key, false); }
+    catch (e) { /* fall through to local */ }
+  }
+  usingLocalFallback = true;
+  const raw = localStorage.getItem("dash:"+key);
+  return raw !== null ? { key, value: raw, shared:false } : null;
+}
+async function storageSet(key, value){
+  if (window.storage && typeof window.storage.set === "function"){
+    try { return await window.storage.set(key, value, false); }
+    catch (e) { /* fall through to local */ }
+  }
+  usingLocalFallback = true;
+  localStorage.setItem("dash:"+key, value);
+  return { key, value, shared:false };
+}
 
 function setHoursStatus(msg){ document.getElementById("hoursStatus").textContent = msg || ""; }
 function setIoStatus(msg){ document.getElementById("ioStatus").textContent = msg || ""; }
@@ -464,11 +487,11 @@ function fmt(n){ return Number(n).toFixed(2).replace(/\.00$/,"").replace(/(\.\d)
 async function loadAll(){
   setHoursStatus("Loading...");
   try {
-    const res = await window.storage.get(HOURS_KEY, false);
+    const res = await storageGet(HOURS_KEY);
     hoursEntries = res && res.value ? JSON.parse(res.value) : [];
   } catch (e) { hoursEntries = []; }
   try {
-    const res2 = await window.storage.get(TARGETS_KEY, false);
+    const res2 = await storageGet(TARGETS_KEY);
     targets = res2 && res2.value ? JSON.parse(res2.value) : { weekly:0, monthly:0 };
   } catch (e) { targets = { weekly:0, monthly:0 }; }
   setHoursStatus("");
@@ -477,13 +500,13 @@ async function loadAll(){
 
 async function saveEntries(){
   try {
-    const result = await window.storage.set(HOURS_KEY, JSON.stringify(hoursEntries), false);
+    const result = await storageSet(HOURS_KEY, JSON.stringify(hoursEntries));
     if (!result) setHoursStatus("Save failed, please retry.");
   } catch (e) { setHoursStatus("Save failed, please retry."); }
 }
 
 async function saveTargets(){
-  try { await window.storage.set(TARGETS_KEY, JSON.stringify(targets), false); }
+  try { await storageSet(TARGETS_KEY, JSON.stringify(targets)); }
   catch (e) { setIoStatus("Could not save target."); }
 }
 
@@ -522,7 +545,6 @@ function renderPoolCards(){
     const sinceStr = since.toISOString().slice(0,10);
     const recentTotal = hoursEntries.filter(e=>e.pool===key && e.date>=sinceStr).reduce((s,e)=>s+Number(e.hours||0),0);
     const recentDays = 14;
-    const paceEntries = hoursEntries.filter(e=>e.pool===key && e.date>=sinceStr);
     const avgPace = recentTotal / recentDays;
     let projText = "Not enough recent data";
     if (avgPace > 0 && remaining > 0){
