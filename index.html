@@ -3,8 +3,6 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-
-
 <title>Personal Dashboard</title>
 
 <style>
@@ -16,6 +14,7 @@
   --border: rgba(0,0,0,0.1);
   --text: #1f2937;
   --accent: #6a1b9a;
+  --accent2: #0891b2;
 }
 body.dark {
   --bg: linear-gradient(135deg, #020617, #020617);
@@ -23,6 +22,7 @@ body.dark {
   --border: rgba(255,255,255,0.15);
   --text: #e5e7eb;
   --accent: #c084fc;
+  --accent2: #22d3ee;
 }
 
 body {
@@ -36,7 +36,6 @@ body {
   justify-content: center;
 }
 
-/* THEME TOGGLE */
 .theme-toggle {
   position: fixed;
   top: 20px;
@@ -49,10 +48,9 @@ body {
   z-index: 1000000;
 }
 
-/* CONTAINER */
 .container {
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -62,8 +60,9 @@ body {
   z-index: 1;
 }
 
-/* UI */
 h1 { text-align:center; margin-bottom:25px; }
+h2.section-title { color:var(--accent); margin-bottom:12px; font-size:1.1rem; }
+h3.sub-title { margin:0 0 8px; font-size:.95rem; color:var(--accent); }
 .section { margin-bottom:35px; }
 
 label { font-size:.9rem; }
@@ -76,6 +75,7 @@ input, button, select {
   margin-bottom:14px;
   font-family:inherit;
   box-sizing: border-box;
+  font-size:.9rem;
 }
 input, select {
   background: rgba(0,0,0,0.08);
@@ -89,13 +89,20 @@ button {
   font-weight:bold;
   cursor:pointer;
 }
-
-/* COUNTER */
-.counter {
-  display:flex;
-  gap:15px;
-  flex-wrap:wrap;
+button.secondary {
+  background: rgba(0,0,0,0.08);
+  color: var(--text);
+  font-weight:500;
 }
+body.dark button.secondary { background: rgba(255,255,255,0.08); }
+button.small {
+  width:auto;
+  padding:8px 14px;
+  margin:0;
+  font-size:.75rem;
+}
+
+.counter { display:flex; gap:15px; flex-wrap:wrap; }
 .time-unit { flex:1; text-align:center; }
 .number {
   font-size:2.2rem;
@@ -106,7 +113,6 @@ button {
 }
 body.dark .number { background: rgba(255,255,255,0.08); }
 
-/* INFO */
 .info-card {
   background: rgba(255,255,255,0.6);
   border:1px solid var(--border);
@@ -115,28 +121,26 @@ body.dark .number { background: rgba(255,255,255,0.08); }
   margin-bottom:30px;
 }
 body.dark .info-card { background: rgba(15,23,42,0.75); }
-
 .info-card h2 { color: var(--accent); }
 .quote { font-style:italic; opacity:.85; }
 
-.tag {
-  display:inline-block;
-  padding:6px 12px;
-  border-radius:20px;
-  background: rgba(106,27,154,.2);
-  font-size:.75rem;
-  margin:4px 6px 0 0;
+/* GOAL POOLS */
+.pool-card {
+  background: rgba(0,0,0,0.05);
+  border-radius: 14px;
+  padding: 16px 16px 6px;
+  margin-bottom: 14px;
 }
-
-/* HOURS LOG */
-.hours-row { display:flex; gap:10px; }
-.hours-row input { flex:1; }
+body.dark .pool-card { background: rgba(255,255,255,0.05); }
+.pool-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+.pool-head .pname { font-weight:600; }
+.pool-head .ppct { font-size:.85rem; opacity:.8; }
 .progress-wrap {
   background: rgba(0,0,0,0.08);
   border-radius: 20px;
-  height: 28px;
+  height: 22px;
   overflow: hidden;
-  margin: 6px 0 10px;
+  margin: 4px 0 8px;
   position: relative;
 }
 body.dark .progress-wrap { background: rgba(255,255,255,0.08); }
@@ -145,104 +149,119 @@ body.dark .progress-wrap { background: rgba(255,255,255,0.08); }
   background: linear-gradient(135deg,#6a1b9a,#8e24aa);
   border-radius: 20px;
   transition: width .4s ease;
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  padding-right:10px;
-  box-sizing:border-box;
-  color:#fff;
-  font-size:.75rem;
+}
+.pool-meta { font-size:.72rem; opacity:.7; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.milestones { margin-bottom:10px; }
+.milestone-badge {
+  display:inline-block;
+  padding:3px 9px;
+  border-radius:20px;
+  font-size:.65rem;
+  margin:0 5px 5px 0;
+  background: rgba(106,27,154,.18);
+  color: var(--accent);
   font-weight:600;
-  white-space:nowrap;
 }
-.stats-grid {
-  display:flex;
-  gap:15px;
-  flex-wrap:wrap;
-  margin-bottom:16px;
-}
+.milestone-badge.pending { opacity:.35; background: rgba(0,0,0,.06); color: var(--text); }
+body.dark .milestone-badge.pending { background: rgba(255,255,255,.06); }
+
+/* STATS */
+.stats-grid { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
 .stat-box {
-  flex:1;
-  min-width:110px;
-  text-align:center;
+  flex:1; min-width:100px; text-align:center;
   background: rgba(0,0,0,0.08);
-  border-radius:12px;
-  padding:12px 8px;
+  border-radius:12px; padding:12px 6px;
 }
 body.dark .stat-box { background: rgba(255,255,255,0.08); }
-.stat-box .val { font-size:1.3rem; font-weight:600; }
-.stat-box .lbl { font-size:.7rem; opacity:.75; }
+.stat-box .val { font-size:1.2rem; font-weight:600; }
+.stat-box .lbl { font-size:.65rem; opacity:.75; }
 
-.log-list {
-  max-height: 260px;
-  overflow-y: auto;
-  margin-top: 4px;
-}
+/* FORM ROWS */
+.form-row { display:flex; gap:10px; }
+.form-row > * { flex:1; }
+
+/* LOG LIST */
+.log-list { max-height: 300px; overflow-y: auto; margin-top: 4px; }
 .log-entry {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:10px 12px;
-  border-radius:10px;
-  background: rgba(0,0,0,0.05);
-  margin-bottom:8px;
-  font-size:.85rem;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 12px; border-radius:10px;
+  background: rgba(0,0,0,0.05); margin-bottom:8px; font-size:.82rem;
 }
 body.dark .log-entry { background: rgba(255,255,255,0.06); }
-.log-entry .meta { display:flex; flex-direction:column; gap:2px; }
-.log-entry .note { opacity:.7; font-size:.75rem; }
-.log-entry .del {
-  background:none;
-  border:none;
-  color:#e11d48;
-  cursor:pointer;
-  font-size:1rem;
-  width:auto;
-  padding:0 6px;
-  margin:0;
+.log-entry .meta { display:flex; flex-direction:column; gap:3px; }
+.log-entry .note { opacity:.7; font-size:.72rem; }
+.log-entry .badges { display:flex; gap:5px; flex-wrap:wrap; margin-top:2px; }
+.mini-tag {
+  display:inline-block; padding:2px 8px; border-radius:10px;
+  font-size:.62rem; background: rgba(106,27,154,.15); color:var(--accent);
 }
+.log-actions { display:flex; gap:6px; }
+.icon-btn {
+  background:none; border:none; cursor:pointer; font-size:.9rem;
+  width:auto; padding:0 4px; margin:0; opacity:.8;
+}
+.icon-btn.del { color:#e11d48; }
+.icon-btn.edit { color: var(--accent); }
 .empty-note { font-size:.8rem; opacity:.6; text-align:center; padding:10px 0; }
 
+.edit-form { display:flex; flex-direction:column; gap:6px; width:100%; }
+.edit-form .form-row input, .edit-form .form-row select { margin-bottom:0; }
+.edit-form-actions { display:flex; gap:8px; }
+.edit-form-actions button { margin:0; }
+
+/* SUBJECT BREAKDOWN */
+.subject-bar-row { margin-bottom:8px; }
+.subject-bar-label { display:flex; justify-content:space-between; font-size:.8rem; }
+
 /* CHART */
-.chart-head {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-top:22px;
-  margin-bottom:10px;
-}
-.chart-head select {
-  width:auto;
-  margin:0;
-  padding:6px 10px;
-  font-size:.75rem;
-}
-.chart-wrap {
-  background: rgba(0,0,0,0.05);
-  border-radius: 14px;
-  padding: 10px 6px 4px;
-}
+.chart-head { display:flex; align-items:center; justify-content:space-between; margin-top:10px; margin-bottom:10px; flex-wrap:wrap; gap:8px; }
+.chart-head select { width:auto; margin:0; padding:6px 10px; font-size:.75rem; }
+.chart-wrap { background: rgba(0,0,0,0.05); border-radius: 14px; padding: 10px 6px 4px; }
 body.dark .chart-wrap { background: rgba(255,255,255,0.05); }
 #hoursChart { width:100%; height:180px; display:block; overflow:visible; }
 .chart-bar { fill: var(--accent); }
 .chart-bar-bg { fill: rgba(0,0,0,0.06); }
 body.dark .chart-bar-bg { fill: rgba(255,255,255,0.06); }
 .chart-label { font-size:8px; fill: var(--text); opacity:.65; font-family:'Poppins',sans-serif; }
-.chart-value { font-size:8px; fill: var(--text); opacity:.85; font-family:'Poppins',sans-serif; }
 .chart-line { fill:none; stroke: var(--accent); stroke-width:2.5; }
 .chart-area { fill: var(--accent); opacity:.15; }
 .chart-point { fill: var(--accent); }
 .chart-goal-line { stroke: rgba(225,29,72,.6); stroke-width:1; stroke-dasharray:4 3; }
 
+/* HEATMAP */
+.heatmap-wrap { overflow-x:auto; padding:6px 2px; }
+.heatmap-grid { display:grid; grid-auto-flow:column; grid-template-rows: repeat(7, 13px); gap:3px; }
+.heat-cell { width:13px; height:13px; border-radius:3px; background: rgba(0,0,0,0.08); }
+body.dark .heat-cell { background: rgba(255,255,255,0.08); }
+.heat-legend { display:flex; align-items:center; gap:4px; font-size:.65rem; opacity:.7; margin-top:8px; justify-content:flex-end; }
+.heat-legend .heat-cell { width:11px; height:11px; }
+
+/* TARGETS */
+.target-grid { display:flex; gap:14px; flex-wrap:wrap; }
+.target-box { flex:1; min-width:220px; background: rgba(0,0,0,0.05); border-radius:14px; padding:14px 16px; }
+body.dark .target-box { background: rgba(255,255,255,0.05); }
+.target-box .thead { display:flex; justify-content:space-between; font-size:.8rem; margin-bottom:6px; }
+.target-set-row { display:flex; gap:8px; margin-top:8px; }
+.target-set-row input { margin-bottom:0; }
+.target-set-row button { margin:0; }
+
+/* IMPORT/EXPORT */
+.io-row { display:flex; gap:8px; flex-wrap:wrap; }
+.io-row button { flex:1; min-width:120px; }
+#importFile { display:none; }
+
+.streak-flame { font-size:.9em; }
+
 @media(max-width:480px){
   .counter { flex-direction:column; }
   .stats-grid { flex-direction:column; }
+  .form-row { flex-direction:column; }
+  .target-grid { flex-direction:column; }
 }
 </style>
 </head>
 
 <body>
-
 
 <div class="theme-toggle" onclick="toggleTheme()">🌓 Theme</div>
 
@@ -266,34 +285,54 @@ body.dark .chart-bar-bg { fill: rgba(255,255,255,0.06); }
 
 <!-- HOURS LOG -->
 <div class="section">
-  <h2 style="color:var(--accent); margin-bottom:12px;">Prep Hours Log <span style="font-size:.65em; opacity:.7;">(Goal: Engineering Services Exam(ESE)  3000 hrs)</span></h2>
+  <h2 class="section-title">Prep Hours Log</h2>
 
-  <div class="progress-wrap">
-    <div class="progress-bar" id="progressBar" style="width:0%;">0%</div>
-  </div>
+  <div id="poolCards"></div>
 
   <div class="stats-grid">
-    <div class="stat-box"><div class="val" id="pctCompleteVal">0%</div><div class="lbl">% Complete</div></div>
-    <div class="stat-box"><div class="val" id="totalHoursVal">0</div><div class="lbl">Hours Logged</div></div>
-    <div class="stat-box"><div class="val" id="remainingHoursVal">3000</div><div class="lbl">Hours Left</div></div>
+    <div class="stat-box"><div class="val" id="totalHoursVal">0</div><div class="lbl">Total Hours</div></div>
     <div class="stat-box"><div class="val" id="avgPerDayVal">–</div><div class="lbl">Avg Hrs/Day</div></div>
     <div class="stat-box"><div class="val" id="daysLoggedVal">0</div><div class="lbl">Days Logged</div></div>
+    <div class="stat-box"><div class="val" id="currentStreakVal">0</div><div class="lbl">Current Streak</div></div>
+    <div class="stat-box"><div class="val" id="longestStreakVal">0</div><div class="lbl">Longest Streak</div></div>
   </div>
 
   <form id="hoursForm">
-    <div class="hours-row">
+    <div class="form-row">
       <input type="date" id="hoursDate">
       <input type="number" id="hoursValue" placeholder="Hours" step="0.25" min="0" max="24">
     </div>
-    <input type="text" id="hoursNote" placeholder="Note (e.g. EDC, Analog, Digital)">
+    <input type="text" id="hoursSubject" placeholder="Subject (e.g. Signals)" list="subjectList">
+    <datalist id="subjectList">
+      <option value="Networks"></option>
+      <option value="Signals & Systems"></option>
+      <option value="EDC"></option>
+      <option value="Analog Electronics"></option>
+      <option value="Digital Electronics"></option>
+      <option value="Control Systems"></option>
+      <option value="EM Theory"></option>
+      <option value="Communications"></option>
+      <option value="Maths"></option>
+      <option value="General Studies"></option>
+      <option value="Mock Test"></option>
+    </datalist>
+    <input type="text" id="hoursNote" placeholder="Note (optional)">
     <button type="submit">Log Hours</button>
   </form>
 
   <div id="hoursStatus" style="font-size:.75rem; opacity:.7; text-align:center; margin-bottom:8px;"></div>
+
   <div class="log-list" id="logList"></div>
 
+  <!-- SUBJECT BREAKDOWN -->
+  <div style="margin-top:22px;">
+    <h3 class="sub-title">Hours by Subject</h3>
+    <div id="subjectBreakdown"></div>
+  </div>
+
+  <!-- CHART -->
   <div class="chart-head">
-    <h3 style="margin:0; font-size:.95rem; color:var(--accent);">Hours Chart</h3>
+    <h3 class="sub-title" style="margin:0;">Hours Chart</h3>
     <div style="display:flex; gap:8px;">
       <select id="chartType">
         <option value="bar">Daily (Bars)</option>
@@ -310,6 +349,52 @@ body.dark .chart-bar-bg { fill: rgba(255,255,255,0.06); }
   <div class="chart-wrap">
     <svg id="hoursChart" viewBox="0 0 600 200" preserveAspectRatio="none"></svg>
   </div>
+
+  <!-- HEATMAP -->
+  <div style="margin-top:22px;">
+    <h3 class="sub-title">Consistency (last 91 days)</h3>
+    <div class="heatmap-wrap">
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+    </div>
+    <div class="heat-legend">
+      Less
+      <div class="heat-cell" style="background:rgba(106,27,154,.15)"></div>
+      <div class="heat-cell" style="background:rgba(106,27,154,.4)"></div>
+      <div class="heat-cell" style="background:rgba(106,27,154,.7)"></div>
+      <div class="heat-cell" style="background:rgba(106,27,154,1)"></div>
+      More
+    </div>
+  </div>
+
+  <!-- TARGETS -->
+  <div style="margin-top:22px;">
+    <h3 class="sub-title">Targets</h3>
+    <div class="target-grid">
+      <div class="target-box">
+        <div class="thead">
+          <span>This Week <span id="weekRangeLabel" style="opacity:.6; font-weight:400;"></span></span>
+          <span id="weekProgLabel">0 / 0 hrs</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="weekProgBar" style="width:0%; background:linear-gradient(135deg,#0891b2,#22d3ee);"></div></div>
+        <div class="target-set-row">
+          <input type="number" id="weeklyTargetInput" placeholder="Weekly target hrs" min="0" step="1">
+          <button type="button" class="small secondary" onclick="setTarget('weekly')">Set</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORT/EXPORT -->
+  <div style="margin-top:22px;">
+    <h3 class="sub-title">Backup</h3>
+    <div class="io-row">
+      <button type="button" class="secondary" onclick="exportJSON()">Export JSON</button>
+      <button type="button" class="secondary" onclick="exportCSV()">Export CSV</button>
+      <button type="button" class="secondary" onclick="document.getElementById('importFile').click()">Import JSON</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json">
+    <div id="ioStatus" style="font-size:.72rem; opacity:.7; text-align:center;"></div>
+  </div>
 </div>
 
 <!-- PROFILE INFO -->
@@ -320,31 +405,21 @@ body.dark .chart-bar-bg { fill: rgba(255,255,255,0.06); }
 
  <p class="quote">"Aim Big – Do it now, or regret later Current CTC - 7.1 LPA"</p>
 
-
   <ul>
     <li><b>Age: 24 years, 8 months </b></li>
-
   </ul>
 
 <p><strong>Target ESE 2028 </strong></p>
-
     <p><strong>Final attempt: ESE 2029 (Age 28) </strong></p>
-
 
   <h3>ISRO / DRDO / ESE</h3>
   <ul>
     <li>Age limit: 28–30 years</li>
-
     <li><strong><i>CTC : 16.53 lpa ESE 2027 </i></strong><strong> as of Jan. 2028 : 34 years of service</strong></li>
    <li>ESE 2028 as of Jan. 2029 : 33 years of service</li>
    <li> ESE 2029 as of Jan. 2030 : 32 years of service</li>
-
-
-
   </ul>
 </div>
-
-
 
 </div>
 
@@ -371,49 +446,318 @@ function toggleTheme(){
 }
 if(localStorage.getItem("theme")==="dark") document.body.classList.add("dark");
 
-/* ---------------- HOURS LOG (persistent via window.storage) ---------------- */
-const HOURS_GOAL = 3000;
+/* ================= HOURS LOG (persistent via window.storage) ================= */
+const POOLS = {
+  ese:  { label: "ESE Prep", goal: 3000 }
+};
+const MILESTONE_STEP = 500;
 const HOURS_KEY = "hours-log";
+const TARGETS_KEY = "hours-targets";
+
 let hoursEntries = [];
+let targets = { weekly: 0, monthly: 0 };
+let editingId = null;
 
-function setHoursStatus(msg){
-  document.getElementById("hoursStatus").textContent = msg || "";
-}
+function setHoursStatus(msg){ document.getElementById("hoursStatus").textContent = msg || ""; }
+function setIoStatus(msg){ document.getElementById("ioStatus").textContent = msg || ""; }
+function fmt(n){ return Number(n).toFixed(2).replace(/\.00$/,"").replace(/(\.\d)0$/,"$1"); }
 
-async function loadHoursEntries(){
+async function loadAll(){
   setHoursStatus("Loading...");
   try {
     const res = await window.storage.get(HOURS_KEY, false);
     hoursEntries = res && res.value ? JSON.parse(res.value) : [];
-  } catch (e) {
-    hoursEntries = [];
-  }
+  } catch (e) { hoursEntries = []; }
+  try {
+    const res2 = await window.storage.get(TARGETS_KEY, false);
+    targets = res2 && res2.value ? JSON.parse(res2.value) : { weekly:0, monthly:0 };
+  } catch (e) { targets = { weekly:0, monthly:0 }; }
   setHoursStatus("");
-  renderHours();
+  renderAll();
 }
 
-async function saveHoursEntries(){
+async function saveEntries(){
   try {
     const result = await window.storage.set(HOURS_KEY, JSON.stringify(hoursEntries), false);
     if (!result) setHoursStatus("Save failed, please retry.");
-  } catch (e) {
-    setHoursStatus("Save failed, please retry.");
-  }
+  } catch (e) { setHoursStatus("Save failed, please retry."); }
 }
 
-document.getElementById("chartRange").onchange = renderChart;
-document.getElementById("chartType").onchange = renderChart;
+async function saveTargets(){
+  try { await window.storage.set(TARGETS_KEY, JSON.stringify(targets), false); }
+  catch (e) { setIoStatus("Could not save target."); }
+}
 
+function setTarget(kind){
+  const val = parseFloat(document.getElementById(kind+"TargetInput").value);
+  if (isNaN(val) || val < 0) return;
+  targets[kind] = val;
+  saveTargets();
+  renderTargets();
+}
+
+/* ---------- helpers ---------- */
+function poolTotal(poolKey){
+  return hoursEntries.filter(e=>e.pool===poolKey).reduce((s,e)=>s+Number(e.hours||0),0);
+}
+function isoWeekStart(d){
+  const dt = new Date(d);
+  const day = (dt.getDay()+6)%7; // Mon=0
+  dt.setDate(dt.getDate()-day);
+  dt.setHours(0,0,0,0);
+  return dt;
+}
+
+/* ---------- render: pool cards ---------- */
+function renderPoolCards(){
+  const wrap = document.getElementById("poolCards");
+  wrap.innerHTML = "";
+  Object.keys(POOLS).forEach(key=>{
+    const pool = POOLS[key];
+    const total = poolTotal(key);
+    const pct = Math.min(100, (total/pool.goal)*100);
+    const remaining = Math.max(0, pool.goal-total);
+
+    // projected completion using last-14-day pace for this pool
+    const since = new Date(); since.setDate(since.getDate()-14);
+    const sinceStr = since.toISOString().slice(0,10);
+    const recentTotal = hoursEntries.filter(e=>e.pool===key && e.date>=sinceStr).reduce((s,e)=>s+Number(e.hours||0),0);
+    const recentDays = 14;
+    const paceEntries = hoursEntries.filter(e=>e.pool===key && e.date>=sinceStr);
+    const avgPace = recentTotal / recentDays;
+    let projText = "Not enough recent data";
+    if (avgPace > 0 && remaining > 0){
+      const daysNeeded = Math.ceil(remaining/avgPace);
+      const projDate = new Date(); projDate.setDate(projDate.getDate()+daysNeeded);
+      projText = `~${daysNeeded}d left at current pace (est. ${projDate.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})})`;
+    } else if (remaining <= 0) {
+      projText = "Goal reached! 🎉";
+    }
+
+    const milestoneCount = Math.floor(pool.goal/MILESTONE_STEP);
+    let milestonesHtml = "";
+    for (let i=1;i<=milestoneCount;i++){
+      const m = i*MILESTONE_STEP;
+      const hit = total >= m;
+      milestonesHtml += `<span class="milestone-badge ${hit?"":"pending"}">${hit?"✓ ":""}${m}h</span>`;
+    }
+
+    const card = document.createElement("div");
+    card.className = "pool-card";
+    card.innerHTML = `
+      <div class="pool-head">
+        <span class="pname">${pool.label}</span>
+        <span class="ppct">${pct.toFixed(1)}%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;"></div></div>
+      <div class="pool-meta">
+        <span>${fmt(total)} / ${pool.goal} hrs logged</span>
+        <span>${fmt(remaining)} hrs left</span>
+      </div>
+      <div class="pool-meta" style="margin-top:-6px;"><span>${projText}</span></div>
+      <div class="milestones">${milestonesHtml}</div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+/* ---------- render: overall stats + streaks ---------- */
+function renderStats(){
+  const total = hoursEntries.reduce((s,e)=>s+Number(e.hours||0),0);
+  const uniqueDates = [...new Set(hoursEntries.map(e=>e.date))].sort();
+  const avg = uniqueDates.length ? (total/uniqueDates.length) : 0;
+
+  document.getElementById("totalHoursVal").textContent = fmt(total);
+  document.getElementById("avgPerDayVal").textContent = uniqueDates.length ? avg.toFixed(1) : "–";
+  document.getElementById("daysLoggedVal").textContent = uniqueDates.length;
+
+  // streaks
+  const dateSet = new Set(uniqueDates);
+  let longest = 0, run = 0;
+  const sortedDates = uniqueDates.slice().sort();
+  for (let i=0;i<sortedDates.length;i++){
+    if (i===0) { run = 1; }
+    else {
+      const prev = new Date(sortedDates[i-1]);
+      const cur = new Date(sortedDates[i]);
+      const diff = Math.round((cur-prev)/86400000);
+      run = diff===1 ? run+1 : 1;
+    }
+    longest = Math.max(longest, run);
+  }
+  // current streak: count back from today (or yesterday if today not yet logged)
+  let current = 0;
+  let cursor = new Date();
+  cursor.setHours(0,0,0,0);
+  if (!dateSet.has(cursor.toISOString().slice(0,10))){
+    cursor.setDate(cursor.getDate()-1); // allow "today not logged yet" without breaking streak
+  }
+  while (dateSet.has(cursor.toISOString().slice(0,10))){
+    current++;
+    cursor.setDate(cursor.getDate()-1);
+  }
+
+  document.getElementById("currentStreakVal").innerHTML = current>0 ? `${current}<span class="streak-flame">🔥</span>` : "0";
+  document.getElementById("longestStreakVal").textContent = longest;
+}
+
+/* ---------- render: subject breakdown ---------- */
+function renderSubjectBreakdown(){
+  const box = document.getElementById("subjectBreakdown");
+  const totals = {};
+  hoursEntries.forEach(e=>{
+    const s = (e.subject||"Untagged").trim() || "Untagged";
+    totals[s] = (totals[s]||0) + Number(e.hours||0);
+  });
+  const entries = Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if (!entries.length){
+    box.innerHTML = '<div class="empty-note">No subjects logged yet.</div>';
+    return;
+  }
+  box.innerHTML = entries.map(([subj,hrs])=>`
+    <div class="subject-bar-row">
+      <div class="subject-bar-label"><span>${escapeHtml(subj)}</span><span style="color:var(--accent); font-weight:600;">${fmt(hrs)} hrs</span></div>
+    </div>
+  `).join("");
+}
+
+/* ---------- render: log list (with edit) ---------- */
+function renderLogList(){
+  const list = document.getElementById("logList");
+  list.innerHTML = "";
+  if (!hoursEntries.length){
+    list.innerHTML = '<div class="empty-note">No hours logged yet. Add your first entry above.</div>';
+    return;
+  }
+  const sorted = [...hoursEntries].sort((a,b)=> b.date.localeCompare(a.date) || b.id - a.id);
+  sorted.forEach(entry=>{
+    const row = document.createElement("div");
+    row.className = "log-entry";
+
+    if (editingId === entry.id){
+      row.innerHTML = `
+        <div class="edit-form">
+          <div class="form-row">
+            <input type="date" class="e-date" value="${entry.date}">
+            <input type="number" class="e-hours" value="${entry.hours}" step="0.25" min="0" max="24">
+          </div>
+          <input type="text" class="e-subject" value="${escapeAttr(entry.subject||"")}" placeholder="Subject">
+          <input type="text" class="e-note" value="${escapeAttr(entry.note||"")}" placeholder="Note">
+          <div class="edit-form-actions">
+            <button type="button" class="small" data-save="${entry.id}">Save</button>
+            <button type="button" class="small secondary" data-cancel="1">Cancel</button>
+          </div>
+        </div>
+      `;
+    } else {
+      row.innerHTML = `
+        <div class="meta">
+          <span><strong>${entry.date}</strong> — ${fmt(entry.hours)} hrs</span>
+          <div class="badges">
+            ${entry.subject ? `<span class="mini-tag">${escapeHtml(entry.subject)}</span>` : ""}
+          </div>
+          ${entry.note ? `<span class="note">${escapeHtml(entry.note)}</span>` : ""}
+        </div>
+        <div class="log-actions">
+          <button class="icon-btn edit" data-edit="${entry.id}" title="Edit">✎</button>
+          <button class="icon-btn del" data-id="${entry.id}" title="Delete">✕</button>
+        </div>
+      `;
+    }
+    list.appendChild(row);
+  });
+
+  list.querySelectorAll("[data-id]").forEach(btn=>{
+    btn.onclick = async () => {
+      const id = Number(btn.getAttribute("data-id"));
+      hoursEntries = hoursEntries.filter(e=>e.id!==id);
+      renderAll();
+      await saveEntries();
+    };
+  });
+  list.querySelectorAll("[data-edit]").forEach(btn=>{
+    btn.onclick = () => {
+      editingId = Number(btn.getAttribute("data-edit"));
+      renderLogList();
+    };
+  });
+  list.querySelectorAll("[data-cancel]").forEach(btn=>{
+    btn.onclick = () => { editingId = null; renderLogList(); };
+  });
+  list.querySelectorAll("[data-save]").forEach(btn=>{
+    btn.onclick = async () => {
+      const id = Number(btn.getAttribute("data-save"));
+      const row = btn.closest(".edit-form");
+      const date = row.querySelector(".e-date").value;
+      const hrs = parseFloat(row.querySelector(".e-hours").value);
+      const subject = row.querySelector(".e-subject").value.trim();
+      const note = row.querySelector(".e-note").value.trim();
+      if (!date || isNaN(hrs) || hrs<=0) return;
+      const idx = hoursEntries.findIndex(e=>e.id===id);
+      if (idx>-1) hoursEntries[idx] = { ...hoursEntries[idx], date, hours: hrs, pool: "ese", subject, note };
+      editingId = null;
+      renderAll();
+      await saveEntries();
+    };
+  });
+}
+
+/* ---------- render: targets ---------- */
+function renderTargets(){
+  const now = new Date();
+  const weekStart = isoWeekStart(now);
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate()+6);
+  const weekStartStr = weekStart.toISOString().slice(0,10);
+  const weekHours = hoursEntries.filter(e=>e.date>=weekStartStr).reduce((s,e)=>s+Number(e.hours||0),0);
+
+  const wPct = targets.weekly>0 ? Math.min(100,(weekHours/targets.weekly)*100) : 0;
+
+  const fmtShort = d => d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  document.getElementById("weekRangeLabel").textContent = `(${fmtShort(weekStart)} – ${fmtShort(weekEnd)})`;
+  document.getElementById("weekProgBar").style.width = wPct+"%";
+  document.getElementById("weekProgLabel").textContent = `${fmt(weekHours)} / ${targets.weekly||0} hrs`;
+  document.getElementById("weeklyTargetInput").value = targets.weekly || "";
+}
+
+/* ---------- render: heatmap ---------- */
+function renderHeatmap(){
+  const grid = document.getElementById("heatmapGrid");
+  grid.innerHTML = "";
+  const totalsByDate = {};
+  hoursEntries.forEach(e=>{ totalsByDate[e.date] = (totalsByDate[e.date]||0)+Number(e.hours||0); });
+
+  const days = 91;
+  const today = new Date();
+  const cells = [];
+  for (let i=days-1;i>=0;i--){
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    const key = d.toISOString().slice(0,10);
+    cells.push({ date:key, hours: totalsByDate[key]||0, dow: (d.getDay()+6)%7 });
+  }
+  // pad start so first column aligns to Monday
+  const lead = cells[0].dow;
+  for (let i=0;i<lead;i++) cells.unshift({ date:null, hours:0, dow:i, pad:true });
+
+  const max = Math.max(...cells.map(c=>c.hours), 1);
+  cells.forEach(c=>{
+    const cell = document.createElement("div");
+    if (c.pad){ cell.style.visibility="hidden"; cell.className="heat-cell"; grid.appendChild(cell); return; }
+    const intensity = c.hours<=0 ? 0 : Math.min(1, c.hours/max);
+    cell.className = "heat-cell";
+    cell.style.background = intensity===0 ? "" : `rgba(106,27,154,${(0.15+intensity*0.85).toFixed(2)})`;
+    cell.title = `${c.date}: ${fmt(c.hours)} hrs`;
+    grid.appendChild(cell);
+  });
+}
+
+/* ---------- render: chart ---------- */
 function getChartDays(rangeDays){
   const totalsByDate = {};
-  hoursEntries.forEach(e=>{
-    totalsByDate[e.date] = (totalsByDate[e.date]||0) + Number(e.hours||0);
-  });
+  hoursEntries.forEach(e=>{ totalsByDate[e.date] = (totalsByDate[e.date]||0) + Number(e.hours||0); });
   const days = [];
   const today = new Date();
   for (let i = rangeDays-1; i >= 0; i--){
-    const d = new Date(today);
-    d.setDate(d.getDate()-i);
+    const d = new Date(today); d.setDate(d.getDate()-i);
     const key = d.toISOString().slice(0,10);
     days.push({ date: key, hours: totalsByDate[key] || 0 });
   }
@@ -432,9 +776,7 @@ function renderBarChart(rangeDays){
   const svgNS = "http://www.w3.org/2000/svg";
   const svg = document.getElementById("hoursChart");
   svg.innerHTML = "";
-
   const days = getChartDays(rangeDays);
-
   const W = 600, H = 200, padBottom = 24, padTop = 14;
   const maxHours = Math.max(...days.map(d=>d.hours), 1);
   const gap = 4;
@@ -445,34 +787,26 @@ function renderBarChart(rangeDays){
     const barH = (d.hours / maxHours) * (H - padBottom - padTop);
 
     const bg = document.createElementNS(svgNS, "rect");
-    bg.setAttribute("x", x);
-    bg.setAttribute("y", padTop);
-    bg.setAttribute("width", barW);
-    bg.setAttribute("height", H - padBottom - padTop);
-    bg.setAttribute("class", "chart-bar-bg");
-    bg.setAttribute("rx", 3);
+    bg.setAttribute("x", x); bg.setAttribute("y", padTop);
+    bg.setAttribute("width", barW); bg.setAttribute("height", H - padBottom - padTop);
+    bg.setAttribute("class", "chart-bar-bg"); bg.setAttribute("rx", 3);
     svg.appendChild(bg);
 
     const bar = document.createElementNS(svgNS, "rect");
-    bar.setAttribute("x", x);
-    bar.setAttribute("y", H - padBottom - barH);
-    bar.setAttribute("width", barW);
-    bar.setAttribute("height", barH);
-    bar.setAttribute("class", "chart-bar");
-    bar.setAttribute("rx", 3);
+    bar.setAttribute("x", x); bar.setAttribute("y", H - padBottom - barH);
+    bar.setAttribute("width", barW); bar.setAttribute("height", barH);
+    bar.setAttribute("class", "chart-bar"); bar.setAttribute("rx", 3);
     if (d.hours > 0) {
       const t = document.createElementNS(svgNS, "title");
-      t.textContent = `${d.date}: ${d.hours.toFixed(2).replace(/\.00$/,"")} hrs`;
+      t.textContent = `${d.date}: ${fmt(d.hours)} hrs`;
       bar.appendChild(t);
     }
     svg.appendChild(bar);
 
     if (rangeDays <= 14 || i % Math.ceil(days.length/10) === 0) {
       const label = document.createElementNS(svgNS, "text");
-      label.setAttribute("x", x + barW/2);
-      label.setAttribute("y", H - 8);
-      label.setAttribute("text-anchor", "middle");
-      label.setAttribute("class", "chart-label");
+      label.setAttribute("x", x + barW/2); label.setAttribute("y", H - 8);
+      label.setAttribute("text-anchor", "middle"); label.setAttribute("class", "chart-label");
       const dd = new Date(d.date);
       label.textContent = `${dd.getDate()}/${dd.getMonth()+1}`;
       svg.appendChild(label);
@@ -484,13 +818,10 @@ function renderDailyLineChart(rangeDays){
   const svgNS = "http://www.w3.org/2000/svg";
   const svg = document.getElementById("hoursChart");
   svg.innerHTML = "";
-
   const days = getChartDays(rangeDays);
-
   const W = 600, H = 200, padBottom = 24, padTop = 14, padX = 6;
   const maxVal = Math.max(...days.map(d=>d.hours), 1);
   const stepX = (W - padX*2) / (days.length - 1 || 1);
-
   const xAt = i => padX + i*stepX;
   const yAt = v => padTop + (1 - v/maxVal) * (H - padBottom - padTop);
 
@@ -498,33 +829,27 @@ function renderDailyLineChart(rangeDays){
   const areaPts = `${padX},${H-padBottom} ${linePts} ${W-padX},${H-padBottom}`;
 
   const area = document.createElementNS(svgNS, "polygon");
-  area.setAttribute("points", areaPts);
-  area.setAttribute("class", "chart-area");
+  area.setAttribute("points", areaPts); area.setAttribute("class", "chart-area");
   svg.appendChild(area);
 
   const line = document.createElementNS(svgNS, "polyline");
-  line.setAttribute("points", linePts);
-  line.setAttribute("class", "chart-line");
+  line.setAttribute("points", linePts); line.setAttribute("class", "chart-line");
   svg.appendChild(line);
 
   days.forEach((d,i)=>{
     const cx = xAt(i), cy = yAt(d.hours);
     const dot = document.createElementNS(svgNS, "circle");
-    dot.setAttribute("cx", cx);
-    dot.setAttribute("cy", cy);
-    dot.setAttribute("r", 2.2);
-    dot.setAttribute("class", "chart-point");
+    dot.setAttribute("cx", cx); dot.setAttribute("cy", cy);
+    dot.setAttribute("r", 2.2); dot.setAttribute("class", "chart-point");
     const t = document.createElementNS(svgNS, "title");
-    t.textContent = `${d.date}: ${d.hours.toFixed(2).replace(/\.00$/,"")} hrs`;
+    t.textContent = `${d.date}: ${fmt(d.hours)} hrs`;
     dot.appendChild(t);
     svg.appendChild(dot);
 
     if (rangeDays <= 14 || i % Math.ceil(days.length/10) === 0) {
       const label = document.createElementNS(svgNS, "text");
-      label.setAttribute("x", cx);
-      label.setAttribute("y", H - 8);
-      label.setAttribute("text-anchor", "middle");
-      label.setAttribute("class", "chart-label");
+      label.setAttribute("x", cx); label.setAttribute("y", H - 8);
+      label.setAttribute("text-anchor", "middle"); label.setAttribute("class", "chart-label");
       const dd = new Date(d.date);
       label.textContent = `${dd.getDate()}/${dd.getMonth()+1}`;
       svg.appendChild(label);
@@ -536,71 +861,45 @@ function renderLineChart(rangeDays){
   const svgNS = "http://www.w3.org/2000/svg";
   const svg = document.getElementById("hoursChart");
   svg.innerHTML = "";
-
   const days = getChartDays(rangeDays);
-
-  // cumulative total logged BEFORE the range start, so the line reflects true progress
   const rangeStart = days[0].date;
-  const priorTotal = hoursEntries
-    .filter(e => e.date < rangeStart)
-    .reduce((s,e)=>s+Number(e.hours||0),0);
+  const priorTotal = hoursEntries.filter(e => e.date < rangeStart).reduce((s,e)=>s+Number(e.hours||0),0);
 
   let running = priorTotal;
-  const points = days.map(d => {
-    running += d.hours;
-    return { date: d.date, cumulative: running };
-  });
+  const points = days.map(d => { running += d.hours; return { date: d.date, cumulative: running }; });
 
   const W = 600, H = 200, padBottom = 24, padTop = 14, padX = 6;
+  const combinedGoal = POOLS.ese.goal;
   const maxVal = Math.max(...points.map(p=>p.cumulative), 1);
   const stepX = (W - padX*2) / (points.length - 1 || 1);
-
   const xAt = i => padX + i*stepX;
   const yAt = v => padTop + (1 - v/maxVal) * (H - padBottom - padTop);
-
-  // goal reference line, if 3000 falls within visible range
-  if (HOURS_GOAL <= maxVal) {
-    const gy = yAt(HOURS_GOAL);
-    const goalLine = document.createElementNS(svgNS, "line");
-    goalLine.setAttribute("x1", padX);
-    goalLine.setAttribute("x2", W-padX);
-    goalLine.setAttribute("y1", gy);
-    goalLine.setAttribute("y2", gy);
-    goalLine.setAttribute("class", "chart-goal-line");
-    svg.appendChild(goalLine);
-  }
 
   const linePts = points.map((p,i)=>`${xAt(i)},${yAt(p.cumulative)}`).join(" ");
   const areaPts = `${padX},${H-padBottom} ${linePts} ${W-padX},${H-padBottom}`;
 
   const area = document.createElementNS(svgNS, "polygon");
-  area.setAttribute("points", areaPts);
-  area.setAttribute("class", "chart-area");
+  area.setAttribute("points", areaPts); area.setAttribute("class", "chart-area");
   svg.appendChild(area);
 
   const line = document.createElementNS(svgNS, "polyline");
-  line.setAttribute("points", linePts);
-  line.setAttribute("class", "chart-line");
+  line.setAttribute("points", linePts); line.setAttribute("class", "chart-line");
   svg.appendChild(line);
 
   points.forEach((p,i)=>{
     const cx = xAt(i), cy = yAt(p.cumulative);
     const dot = document.createElementNS(svgNS, "circle");
-    dot.setAttribute("cx", cx);
-    dot.setAttribute("cy", cy);
-    dot.setAttribute("r", 2.2);
-    dot.setAttribute("class", "chart-point");
+    dot.setAttribute("cx", cx); dot.setAttribute("cy", cy);
+    dot.setAttribute("r", 2.2); dot.setAttribute("class", "chart-point");
     const t = document.createElementNS(svgNS, "title");
-    t.textContent = `${p.date}: ${p.cumulative.toFixed(2).replace(/\.00$/,"")} hrs total`;
+    t.textContent = `${p.date}: ${fmt(p.cumulative)} hrs total`;
     dot.appendChild(t);
     svg.appendChild(dot);
 
     if (rangeDays <= 14 || i % Math.ceil(points.length/10) === 0) {
       const label = document.createElementNS(svgNS, "text");
-      label.setAttribute("x", cx);
-      label.setAttribute("y", H - 8);
-      label.setAttribute("text-anchor", "middle");
-      label.setAttribute("class", "chart-label");
+      label.setAttribute("x", cx); label.setAttribute("y", H - 8);
+      label.setAttribute("text-anchor", "middle"); label.setAttribute("class", "chart-label");
       const dd = new Date(p.date);
       label.textContent = `${dd.getDate()}/${dd.getMonth()+1}`;
       svg.appendChild(label);
@@ -608,64 +907,74 @@ function renderLineChart(rangeDays){
   });
 }
 
-function renderHours(){
-  const total = hoursEntries.reduce((s,e)=>s+Number(e.hours||0),0);
-  const pct = Math.min(100, (total/HOURS_GOAL)*100);
-  const remaining = Math.max(0, HOURS_GOAL-total);
-  const uniqueDays = new Set(hoursEntries.map(e=>e.date)).size;
-  const avg = uniqueDays ? (total/uniqueDays) : 0;
-
-  const bar = document.getElementById("progressBar");
-  bar.style.width = pct.toFixed(1)+"%";
-  bar.textContent = pct >= 8 ? pct.toFixed(1)+"%" : "";
-
-  document.getElementById("pctCompleteVal").textContent = pct.toFixed(1)+"%";
-  document.getElementById("totalHoursVal").textContent = total.toFixed(2).replace(/\.00$/,"");
-  document.getElementById("remainingHoursVal").textContent = remaining.toFixed(2).replace(/\.00$/,"");
-  document.getElementById("avgPerDayVal").textContent = uniqueDays ? avg.toFixed(1) : "–";
-  document.getElementById("daysLoggedVal").textContent = uniqueDays;
-
-  const list = document.getElementById("logList");
-  list.innerHTML = "";
-  if (!hoursEntries.length){
-    list.innerHTML = '<div class="empty-note">No hours logged yet. Add your first entry above.</div>';
-    return;
+/* ---------- export / import ---------- */
+function downloadBlob(content, filename, mime){
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function exportJSON(){
+  downloadBlob(JSON.stringify(hoursEntries, null, 2), "hours-log.json", "application/json");
+}
+function exportCSV(){
+  const header = "date,hours,pool,subject,note";
+  const rows = hoursEntries.map(e=>[
+    e.date, e.hours, e.pool||"ese",
+    `"${(e.subject||"").replace(/"/g,'""')}"`,
+    `"${(e.note||"").replace(/"/g,'""')}"`
+  ].join(","));
+  downloadBlob([header, ...rows].join("\n"), "hours-log.csv", "text/csv");
+}
+document.getElementById("importFile").addEventListener("change", async (e)=>{
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const imported = JSON.parse(text);
+    if (!Array.isArray(imported)) throw new Error("bad format");
+    const existingIds = new Set(hoursEntries.map(x=>x.id));
+    let added = 0;
+    imported.forEach(item=>{
+      if (!item.date || item.hours==null) return;
+      const id = existingIds.has(item.id) ? Date.now()+Math.random() : (item.id || Date.now()+Math.random());
+      hoursEntries.push({ id, date:item.date, hours:Number(item.hours), pool:item.pool||"ese", subject:item.subject||"", note:item.note||"" });
+      added++;
+    });
+    renderAll();
+    await saveEntries();
+    setIoStatus(`Imported ${added} entries.`);
+  } catch(err){
+    setIoStatus("Import failed — invalid file.");
   }
-  const sorted = [...hoursEntries].sort((a,b)=> b.date.localeCompare(a.date) || b.id - a.id);
-  sorted.forEach(entry=>{
-    const row = document.createElement("div");
-    row.className = "log-entry";
-    row.innerHTML = `
-      <div class="meta">
-        <span><strong>${entry.date}</strong> — ${Number(entry.hours).toFixed(2).replace(/\.00$/,"")} hrs</span>
-        ${entry.note ? `<span class="note">${escapeHtml(entry.note)}</span>` : ""}
-      </div>
-      <button class="del" data-id="${entry.id}" title="Delete">✕</button>
-    `;
-    list.appendChild(row);
-  });
-  list.querySelectorAll(".del").forEach(btn=>{
-    btn.onclick = async () => {
-      const id = Number(btn.getAttribute("data-id"));
-      hoursEntries = hoursEntries.filter(e=>e.id!==id);
-      renderHours();
-      await saveHoursEntries();
-    };
-  });
+  e.target.value = "";
+});
 
+/* ---------- utils ---------- */
+function escapeHtml(str){ const d=document.createElement("div"); d.textContent=str; return d.innerHTML; }
+function escapeAttr(str){ return String(str).replace(/"/g,"&quot;"); }
+
+/* ---------- master render ---------- */
+function renderAll(){
+  renderPoolCards();
+  renderStats();
+  renderLogList();
+  renderSubjectBreakdown();
   renderChart();
+  renderHeatmap();
+  renderTargets();
 }
 
-function escapeHtml(str){
-  const d = document.createElement("div");
-  d.textContent = str;
-  return d.innerHTML;
-}
+document.getElementById("chartRange").onchange = renderChart;
+document.getElementById("chartType").onchange = renderChart;
 
 document.getElementById("hoursForm").onsubmit = async (e) => {
   e.preventDefault();
   const date = document.getElementById("hoursDate").value;
   const hrs = parseFloat(document.getElementById("hoursValue").value);
+  const subject = document.getElementById("hoursSubject").value.trim();
   const note = document.getElementById("hoursNote").value.trim();
 
   if (!date || isNaN(hrs) || hrs <= 0){
@@ -673,17 +982,18 @@ document.getElementById("hoursForm").onsubmit = async (e) => {
     return;
   }
 
-  hoursEntries.push({ id: Date.now(), date, hours: hrs, note });
-  renderHours();
+  hoursEntries.push({ id: Date.now(), date, hours: hrs, pool: "ese", subject, note });
+  renderAll();
   document.getElementById("hoursValue").value = "";
+  document.getElementById("hoursSubject").value = "";
   document.getElementById("hoursNote").value = "";
   setHoursStatus("Saving...");
-  await saveHoursEntries();
+  await saveEntries();
   setHoursStatus("Saved ✓");
   setTimeout(()=>setHoursStatus(""), 1500);
 };
 
-loadHoursEntries();
+loadAll();
 </script>
 
 </body>
