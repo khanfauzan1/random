@@ -389,7 +389,6 @@ body.dark .target-box { background: rgba(255,255,255,0.05); }
     <h3 class="sub-title">Backup</h3>
     <div class="io-row">
       <button type="button" class="secondary" onclick="exportJSON()">Export JSON</button>
-      <button type="button" class="secondary" onclick="exportCSV()">Export CSV</button>
       <button type="button" class="secondary" onclick="document.getElementById('importFile').click()">Import JSON</button>
     </div>
     <input type="file" id="importFile" accept="application/json">
@@ -918,15 +917,6 @@ function downloadBlob(content, filename, mime){
 }
 function exportJSON(){
   downloadBlob(JSON.stringify(hoursEntries, null, 2), "hours-log.json", "application/json");
-}
-function exportCSV(){
-  const header = "date,hours,pool,subject,note";
-  const rows = hoursEntries.map(e=>[
-    e.date, e.hours, e.pool||"ese",
-    `"${(e.subject||"").replace(/"/g,'""')}"`,
-    `"${(e.note||"").replace(/"/g,'""')}"`
-  ].join(","));
-  downloadBlob([header, ...rows].join("\n"), "hours-log.csv", "text/csv");
 }
 document.getElementById("importFile").addEventListener("change", async (e)=>{
   const file = e.target.files[0];
