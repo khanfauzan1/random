@@ -3,9 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
- 
 
-<link rel="manifest" href="/site.webmanifest">
 
 <title>Personal Dashboard</title>
 
@@ -37,19 +35,6 @@ body {
   display: flex;
   justify-content: center;
 }
-
-/* CENTER LOGO */
-.center-logo {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 320px;
-  opacity: 0.35;
-  z-index: 999999;
-  pointer-events: none;
-}
-body.dark .center-logo { opacity: 0.45; }
 
 /* THEME TOGGLE */
 .theme-toggle {
@@ -83,19 +68,20 @@ h1 { text-align:center; margin-bottom:25px; }
 
 label { font-size:.9rem; }
 
-input, button {
+input, button, select {
   width:100%;
   padding:14px;
   border-radius:12px;
   border:none;
   margin-bottom:14px;
   font-family:inherit;
+  box-sizing: border-box;
 }
-input {
+input, select {
   background: rgba(0,0,0,0.08);
   color: var(--text);
 }
-body.dark input { background: rgba(255,255,255,0.08); }
+body.dark input, body.dark select { background: rgba(255,255,255,0.08); }
 
 button {
   background: linear-gradient(135deg,#6a1b9a,#8e24aa);
@@ -142,9 +128,115 @@ body.dark .info-card { background: rgba(15,23,42,0.75); }
   margin:4px 6px 0 0;
 }
 
+/* HOURS LOG */
+.hours-row { display:flex; gap:10px; }
+.hours-row input { flex:1; }
+.progress-wrap {
+  background: rgba(0,0,0,0.08);
+  border-radius: 20px;
+  height: 28px;
+  overflow: hidden;
+  margin: 6px 0 10px;
+  position: relative;
+}
+body.dark .progress-wrap { background: rgba(255,255,255,0.08); }
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(135deg,#6a1b9a,#8e24aa);
+  border-radius: 20px;
+  transition: width .4s ease;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  padding-right:10px;
+  box-sizing:border-box;
+  color:#fff;
+  font-size:.75rem;
+  font-weight:600;
+  white-space:nowrap;
+}
+.stats-grid {
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.stat-box {
+  flex:1;
+  min-width:110px;
+  text-align:center;
+  background: rgba(0,0,0,0.08);
+  border-radius:12px;
+  padding:12px 8px;
+}
+body.dark .stat-box { background: rgba(255,255,255,0.08); }
+.stat-box .val { font-size:1.3rem; font-weight:600; }
+.stat-box .lbl { font-size:.7rem; opacity:.75; }
+
+.log-list {
+  max-height: 260px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+.log-entry {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 12px;
+  border-radius:10px;
+  background: rgba(0,0,0,0.05);
+  margin-bottom:8px;
+  font-size:.85rem;
+}
+body.dark .log-entry { background: rgba(255,255,255,0.06); }
+.log-entry .meta { display:flex; flex-direction:column; gap:2px; }
+.log-entry .note { opacity:.7; font-size:.75rem; }
+.log-entry .del {
+  background:none;
+  border:none;
+  color:#e11d48;
+  cursor:pointer;
+  font-size:1rem;
+  width:auto;
+  padding:0 6px;
+  margin:0;
+}
+.empty-note { font-size:.8rem; opacity:.6; text-align:center; padding:10px 0; }
+
+/* CHART */
+.chart-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:22px;
+  margin-bottom:10px;
+}
+.chart-head select {
+  width:auto;
+  margin:0;
+  padding:6px 10px;
+  font-size:.75rem;
+}
+.chart-wrap {
+  background: rgba(0,0,0,0.05);
+  border-radius: 14px;
+  padding: 10px 6px 4px;
+}
+body.dark .chart-wrap { background: rgba(255,255,255,0.05); }
+#hoursChart { width:100%; height:180px; display:block; overflow:visible; }
+.chart-bar { fill: var(--accent); }
+.chart-bar-bg { fill: rgba(0,0,0,0.06); }
+body.dark .chart-bar-bg { fill: rgba(255,255,255,0.06); }
+.chart-label { font-size:8px; fill: var(--text); opacity:.65; font-family:'Poppins',sans-serif; }
+.chart-value { font-size:8px; fill: var(--text); opacity:.85; font-family:'Poppins',sans-serif; }
+.chart-line { fill:none; stroke: var(--accent); stroke-width:2.5; }
+.chart-area { fill: var(--accent); opacity:.15; }
+.chart-point { fill: var(--accent); }
+.chart-goal-line { stroke: rgba(225,29,72,.6); stroke-width:1; stroke-dasharray:4 3; }
+
 @media(max-width:480px){
-  .center-logo { width:200px; }
   .counter { flex-direction:column; }
+  .stats-grid { flex-direction:column; }
 }
 </style>
 </head>
@@ -172,15 +264,52 @@ body.dark .info-card { background: rgba(15,23,42,0.75); }
   </div>
 </div>
 
-<!-- COUNTDOWN -->
+<!-- HOURS LOG -->
 <div class="section">
-  <form id="futureForm">
-    <label>Select Future Date:</label>
-    <input type="date" id="futureDate">
-    <input type="text" id="eventName" placeholder="Event name (optional)">
-    <button>Countdown</button>
+  <h2 style="color:var(--accent); margin-bottom:12px;">Prep Hours Log <span style="font-size:.65em; opacity:.7;">(Goal: 3000 hrs)</span></h2>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%;">0%</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box"><div class="val" id="pctCompleteVal">0%</div><div class="lbl">% Complete</div></div>
+    <div class="stat-box"><div class="val" id="totalHoursVal">0</div><div class="lbl">Hours Logged</div></div>
+    <div class="stat-box"><div class="val" id="remainingHoursVal">3000</div><div class="lbl">Hours Left</div></div>
+    <div class="stat-box"><div class="val" id="avgPerDayVal">–</div><div class="lbl">Avg Hrs/Day</div></div>
+    <div class="stat-box"><div class="val" id="daysLoggedVal">0</div><div class="lbl">Days Logged</div></div>
+  </div>
+
+  <form id="hoursForm">
+    <div class="hours-row">
+      <input type="date" id="hoursDate">
+      <input type="number" id="hoursValue" placeholder="Hours" step="0.25" min="0" max="24">
+    </div>
+    <input type="text" id="hoursNote" placeholder="Note (e.g. Mechanics + Signals)">
+    <button type="submit">Log Hours</button>
   </form>
-  <div id="countdownResult"></div>
+
+  <div id="hoursStatus" style="font-size:.75rem; opacity:.7; text-align:center; margin-bottom:8px;"></div>
+  <div class="log-list" id="logList"></div>
+
+  <div class="chart-head">
+    <h3 style="margin:0; font-size:.95rem; color:var(--accent);">Hours Chart</h3>
+    <div style="display:flex; gap:8px;">
+      <select id="chartType">
+        <option value="bar">Daily (Bars)</option>
+        <option value="dailyLine">Daily (Line)</option>
+        <option value="line">Cumulative (Line)</option>
+      </select>
+      <select id="chartRange">
+        <option value="14">Last 14 days</option>
+        <option value="30">Last 30 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+    </div>
+  </div>
+  <div class="chart-wrap">
+    <svg id="hoursChart" viewBox="0 0 600 200" preserveAspectRatio="none"></svg>
+  </div>
 </div>
 
 <!-- PROFILE INFO -->
@@ -188,30 +317,30 @@ body.dark .info-card { background: rgba(15,23,42,0.75); }
   <h2>Fauzan Ahmad</h2>
   <p><strong>Graduate Engineer Trainee</strong> – Rockwell Automation <i>(August 2025 – June 2026)</i></p>
   <p><strong>Associate Engineer</strong> – Rockwell Automation <i>(July 2026 – Present)</i></p>
- 
- <p class="quote">“Aim Big – Do it now, or regret later Current CTC - 7.1 LPA”</p>
 
- 
+ <p class="quote">"Aim Big – Do it now, or regret later Current CTC - 7.1 LPA"</p>
+
+
   <ul>
-    <li><b>Age: 24 years, 8 months </b></li>   
- 
+    <li><b>Age: 24 years, 8 months </b></li>
+
   </ul>
 
-<p><strong>Target ESE 2028 </strong></p> 
- 
+<p><strong>Target ESE 2028 </strong></p>
+
     <p><strong>Final attempt: ESE 2029 (Age 28) </strong></p>
 
 
   <h3>ISRO / DRDO / ESE</h3>
   <ul>
     <li>Age limit: 28–30 years</li>
-  
+
     <li><strong><i>CTC : 16.53 lpa ESE 2027 </i></strong><strong> as of Jan. 2028 : 34 years of service</strong></li>
    <li>ESE 2028 as of Jan. 2029 : 33 years of service</li>
    <li> ESE 2029 as of Jan. 2030 : 32 years of service</li>
-   
 
-   
+
+
   </ul>
 </div>
 
@@ -222,7 +351,7 @@ body.dark .info-card { background: rgba(15,23,42,0.75); }
 <script>
 const dob=new Date("2001-11-30");
 customDate.valueAsDate=new Date();
-futureDate.valueAsDate=new Date();
+hoursDate.valueAsDate=new Date();
 
 ageForm.onsubmit=e=>{
   e.preventDefault();
@@ -236,51 +365,325 @@ ageForm.onsubmit=e=>{
   months.textContent=m;
   days.textContent=d;
 };
-futureForm.onsubmit = e => {
-  e.preventDefault();
-
-  const startDate = new Date();
-  const endDate = new Date(futureDate.value);
-
-  if (isNaN(endDate)) {
-    countdownResult.textContent = "Please select a valid date";
-    return;
-  }
-
-  let years = endDate.getFullYear() - startDate.getFullYear();
-  let months = endDate.getMonth() - startDate.getMonth();
-  let days = endDate.getDate() - startDate.getDate();
-
-  // Adjust days
-  if (days < 0) {
-    months--;
-    const prevMonth = new Date(
-      endDate.getFullYear(),
-      endDate.getMonth(),
-      0
-    ).getDate();
-    days += prevMonth;
-  }
-
-  // Adjust months
-  if (months < 0) {
-    years--;
-    months += 12;
-  }
-
-  if (years > 0 || months > 0 || days > 0) {
-    countdownResult.textContent =
-      `${years} year(s), ${months} month(s), ${days} day(s) remaining`;
-  } else {
-    countdownResult.textContent = "🎉 Today!";
-  }
-};
-
 function toggleTheme(){
   document.body.classList.toggle("dark");
   localStorage.setItem("theme",document.body.classList.contains("dark")?"dark":"light");
 }
 if(localStorage.getItem("theme")==="dark") document.body.classList.add("dark");
+
+/* ---------------- HOURS LOG (persistent via window.storage) ---------------- */
+const HOURS_GOAL = 3000;
+const HOURS_KEY = "hours-log";
+let hoursEntries = [];
+
+function setHoursStatus(msg){
+  document.getElementById("hoursStatus").textContent = msg || "";
+}
+
+async function loadHoursEntries(){
+  setHoursStatus("Loading...");
+  try {
+    const res = await window.storage.get(HOURS_KEY, false);
+    hoursEntries = res && res.value ? JSON.parse(res.value) : [];
+  } catch (e) {
+    hoursEntries = [];
+  }
+  setHoursStatus("");
+  renderHours();
+}
+
+async function saveHoursEntries(){
+  try {
+    const result = await window.storage.set(HOURS_KEY, JSON.stringify(hoursEntries), false);
+    if (!result) setHoursStatus("Save failed, please retry.");
+  } catch (e) {
+    setHoursStatus("Save failed, please retry.");
+  }
+}
+
+document.getElementById("chartRange").onchange = renderChart;
+document.getElementById("chartType").onchange = renderChart;
+
+function getChartDays(rangeDays){
+  const totalsByDate = {};
+  hoursEntries.forEach(e=>{
+    totalsByDate[e.date] = (totalsByDate[e.date]||0) + Number(e.hours||0);
+  });
+  const days = [];
+  const today = new Date();
+  for (let i = rangeDays-1; i >= 0; i--){
+    const d = new Date(today);
+    d.setDate(d.getDate()-i);
+    const key = d.toISOString().slice(0,10);
+    days.push({ date: key, hours: totalsByDate[key] || 0 });
+  }
+  return days;
+}
+
+function renderChart(){
+  const type = document.getElementById("chartType").value;
+  const rangeDays = Number(document.getElementById("chartRange").value);
+  if (type === "line") renderLineChart(rangeDays);
+  else if (type === "dailyLine") renderDailyLineChart(rangeDays);
+  else renderBarChart(rangeDays);
+}
+
+function renderBarChart(rangeDays){
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("hoursChart");
+  svg.innerHTML = "";
+
+  const days = getChartDays(rangeDays);
+
+  const W = 600, H = 200, padBottom = 24, padTop = 14;
+  const maxHours = Math.max(...days.map(d=>d.hours), 1);
+  const gap = 4;
+  const barW = (W / days.length) - gap;
+
+  days.forEach((d, i) => {
+    const x = i * (barW + gap) + gap/2;
+    const barH = (d.hours / maxHours) * (H - padBottom - padTop);
+
+    const bg = document.createElementNS(svgNS, "rect");
+    bg.setAttribute("x", x);
+    bg.setAttribute("y", padTop);
+    bg.setAttribute("width", barW);
+    bg.setAttribute("height", H - padBottom - padTop);
+    bg.setAttribute("class", "chart-bar-bg");
+    bg.setAttribute("rx", 3);
+    svg.appendChild(bg);
+
+    const bar = document.createElementNS(svgNS, "rect");
+    bar.setAttribute("x", x);
+    bar.setAttribute("y", H - padBottom - barH);
+    bar.setAttribute("width", barW);
+    bar.setAttribute("height", barH);
+    bar.setAttribute("class", "chart-bar");
+    bar.setAttribute("rx", 3);
+    if (d.hours > 0) {
+      const t = document.createElementNS(svgNS, "title");
+      t.textContent = `${d.date}: ${d.hours.toFixed(2).replace(/\.00$/,"")} hrs`;
+      bar.appendChild(t);
+    }
+    svg.appendChild(bar);
+
+    if (rangeDays <= 14 || i % Math.ceil(days.length/10) === 0) {
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", x + barW/2);
+      label.setAttribute("y", H - 8);
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("class", "chart-label");
+      const dd = new Date(d.date);
+      label.textContent = `${dd.getDate()}/${dd.getMonth()+1}`;
+      svg.appendChild(label);
+    }
+  });
+}
+
+function renderDailyLineChart(rangeDays){
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("hoursChart");
+  svg.innerHTML = "";
+
+  const days = getChartDays(rangeDays);
+
+  const W = 600, H = 200, padBottom = 24, padTop = 14, padX = 6;
+  const maxVal = Math.max(...days.map(d=>d.hours), 1);
+  const stepX = (W - padX*2) / (days.length - 1 || 1);
+
+  const xAt = i => padX + i*stepX;
+  const yAt = v => padTop + (1 - v/maxVal) * (H - padBottom - padTop);
+
+  const linePts = days.map((d,i)=>`${xAt(i)},${yAt(d.hours)}`).join(" ");
+  const areaPts = `${padX},${H-padBottom} ${linePts} ${W-padX},${H-padBottom}`;
+
+  const area = document.createElementNS(svgNS, "polygon");
+  area.setAttribute("points", areaPts);
+  area.setAttribute("class", "chart-area");
+  svg.appendChild(area);
+
+  const line = document.createElementNS(svgNS, "polyline");
+  line.setAttribute("points", linePts);
+  line.setAttribute("class", "chart-line");
+  svg.appendChild(line);
+
+  days.forEach((d,i)=>{
+    const cx = xAt(i), cy = yAt(d.hours);
+    const dot = document.createElementNS(svgNS, "circle");
+    dot.setAttribute("cx", cx);
+    dot.setAttribute("cy", cy);
+    dot.setAttribute("r", 2.2);
+    dot.setAttribute("class", "chart-point");
+    const t = document.createElementNS(svgNS, "title");
+    t.textContent = `${d.date}: ${d.hours.toFixed(2).replace(/\.00$/,"")} hrs`;
+    dot.appendChild(t);
+    svg.appendChild(dot);
+
+    if (rangeDays <= 14 || i % Math.ceil(days.length/10) === 0) {
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", cx);
+      label.setAttribute("y", H - 8);
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("class", "chart-label");
+      const dd = new Date(d.date);
+      label.textContent = `${dd.getDate()}/${dd.getMonth()+1}`;
+      svg.appendChild(label);
+    }
+  });
+}
+
+function renderLineChart(rangeDays){
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("hoursChart");
+  svg.innerHTML = "";
+
+  const days = getChartDays(rangeDays);
+
+  // cumulative total logged BEFORE the range start, so the line reflects true progress
+  const rangeStart = days[0].date;
+  const priorTotal = hoursEntries
+    .filter(e => e.date < rangeStart)
+    .reduce((s,e)=>s+Number(e.hours||0),0);
+
+  let running = priorTotal;
+  const points = days.map(d => {
+    running += d.hours;
+    return { date: d.date, cumulative: running };
+  });
+
+  const W = 600, H = 200, padBottom = 24, padTop = 14, padX = 6;
+  const maxVal = Math.max(...points.map(p=>p.cumulative), 1);
+  const stepX = (W - padX*2) / (points.length - 1 || 1);
+
+  const xAt = i => padX + i*stepX;
+  const yAt = v => padTop + (1 - v/maxVal) * (H - padBottom - padTop);
+
+  // goal reference line, if 3000 falls within visible range
+  if (HOURS_GOAL <= maxVal) {
+    const gy = yAt(HOURS_GOAL);
+    const goalLine = document.createElementNS(svgNS, "line");
+    goalLine.setAttribute("x1", padX);
+    goalLine.setAttribute("x2", W-padX);
+    goalLine.setAttribute("y1", gy);
+    goalLine.setAttribute("y2", gy);
+    goalLine.setAttribute("class", "chart-goal-line");
+    svg.appendChild(goalLine);
+  }
+
+  const linePts = points.map((p,i)=>`${xAt(i)},${yAt(p.cumulative)}`).join(" ");
+  const areaPts = `${padX},${H-padBottom} ${linePts} ${W-padX},${H-padBottom}`;
+
+  const area = document.createElementNS(svgNS, "polygon");
+  area.setAttribute("points", areaPts);
+  area.setAttribute("class", "chart-area");
+  svg.appendChild(area);
+
+  const line = document.createElementNS(svgNS, "polyline");
+  line.setAttribute("points", linePts);
+  line.setAttribute("class", "chart-line");
+  svg.appendChild(line);
+
+  points.forEach((p,i)=>{
+    const cx = xAt(i), cy = yAt(p.cumulative);
+    const dot = document.createElementNS(svgNS, "circle");
+    dot.setAttribute("cx", cx);
+    dot.setAttribute("cy", cy);
+    dot.setAttribute("r", 2.2);
+    dot.setAttribute("class", "chart-point");
+    const t = document.createElementNS(svgNS, "title");
+    t.textContent = `${p.date}: ${p.cumulative.toFixed(2).replace(/\.00$/,"")} hrs total`;
+    dot.appendChild(t);
+    svg.appendChild(dot);
+
+    if (rangeDays <= 14 || i % Math.ceil(points.length/10) === 0) {
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", cx);
+      label.setAttribute("y", H - 8);
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("class", "chart-label");
+      const dd = new Date(p.date);
+      label.textContent = `${dd.getDate()}/${dd.getMonth()+1}`;
+      svg.appendChild(label);
+    }
+  });
+}
+
+function renderHours(){
+  const total = hoursEntries.reduce((s,e)=>s+Number(e.hours||0),0);
+  const pct = Math.min(100, (total/HOURS_GOAL)*100);
+  const remaining = Math.max(0, HOURS_GOAL-total);
+  const uniqueDays = new Set(hoursEntries.map(e=>e.date)).size;
+  const avg = uniqueDays ? (total/uniqueDays) : 0;
+
+  const bar = document.getElementById("progressBar");
+  bar.style.width = pct.toFixed(1)+"%";
+  bar.textContent = pct >= 8 ? pct.toFixed(1)+"%" : "";
+
+  document.getElementById("pctCompleteVal").textContent = pct.toFixed(1)+"%";
+  document.getElementById("totalHoursVal").textContent = total.toFixed(2).replace(/\.00$/,"");
+  document.getElementById("remainingHoursVal").textContent = remaining.toFixed(2).replace(/\.00$/,"");
+  document.getElementById("avgPerDayVal").textContent = uniqueDays ? avg.toFixed(1) : "–";
+  document.getElementById("daysLoggedVal").textContent = uniqueDays;
+
+  const list = document.getElementById("logList");
+  list.innerHTML = "";
+  if (!hoursEntries.length){
+    list.innerHTML = '<div class="empty-note">No hours logged yet. Add your first entry above.</div>';
+    return;
+  }
+  const sorted = [...hoursEntries].sort((a,b)=> b.date.localeCompare(a.date) || b.id - a.id);
+  sorted.forEach(entry=>{
+    const row = document.createElement("div");
+    row.className = "log-entry";
+    row.innerHTML = `
+      <div class="meta">
+        <span><strong>${entry.date}</strong> — ${Number(entry.hours).toFixed(2).replace(/\.00$/,"")} hrs</span>
+        ${entry.note ? `<span class="note">${escapeHtml(entry.note)}</span>` : ""}
+      </div>
+      <button class="del" data-id="${entry.id}" title="Delete">✕</button>
+    `;
+    list.appendChild(row);
+  });
+  list.querySelectorAll(".del").forEach(btn=>{
+    btn.onclick = async () => {
+      const id = Number(btn.getAttribute("data-id"));
+      hoursEntries = hoursEntries.filter(e=>e.id!==id);
+      renderHours();
+      await saveHoursEntries();
+    };
+  });
+
+  renderChart();
+}
+
+function escapeHtml(str){
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+document.getElementById("hoursForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const date = document.getElementById("hoursDate").value;
+  const hrs = parseFloat(document.getElementById("hoursValue").value);
+  const note = document.getElementById("hoursNote").value.trim();
+
+  if (!date || isNaN(hrs) || hrs <= 0){
+    setHoursStatus("Enter a valid date and hours.");
+    return;
+  }
+
+  hoursEntries.push({ id: Date.now(), date, hours: hrs, note });
+  renderHours();
+  document.getElementById("hoursValue").value = "";
+  document.getElementById("hoursNote").value = "";
+  setHoursStatus("Saving...");
+  await saveHoursEntries();
+  setHoursStatus("Saved ✓");
+  setTimeout(()=>setHoursStatus(""), 1500);
+};
+
+loadHoursEntries();
 </script>
 
 </body>
